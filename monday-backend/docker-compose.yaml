@@ -1,0 +1,50 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: friday-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?defina DB_ROOT_PASSWORD no .env}
+      MYSQL_DATABASE: friday
+      MYSQL_USER: friday
+      MYSQL_PASSWORD: ${DB_PASSWORD:?defina DB_PASSWORD no .env}
+    ports:
+      - "3307:3306"
+    volumes:
+      - friday_mysql_data:/var/lib/mysql
+
+  minio:
+    image: minio/minio:latest
+    container_name: friday-minio
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ACCESS_KEY:-}
+      MINIO_ROOT_PASSWORD: ${MINIO_SECRET_KEY:-}
+    ports:
+      - "9000:9000"   # API S3
+      - "9001:9001"   # Console web
+    volumes:
+      - friday_minio_data:/data
+
+  # Cria o bucket na subida. Bucket privado; apenas o prefixo photos/
+  # (avatares) tem leitura anônima — anexos são servidos pela API com URL assinada.
+  minio-init:
+    image: minio/mc:latest
+    container_name: friday-minio-init
+    depends_on:
+      - minio
+    entrypoint: >
+      /bin/sh -c "
+      until mc alias set local http://minio:9000 '${MINIO_ACCESS_KEY:-}' '${MINIO_SECRET_KEY:-}'; do
+        echo 'aguardando minio...'; sleep 2;
+      done;
+      mc mb --ignore-existing local/friday;
+      mc anonymous set none local/friday;
+      mc anonymous set download local/friday/photos;
+      echo 'bucket friday pronto';
+      "
+
+volumes:
+  friday_mysql_data:
+  friday_minio_data:

@@ -1,0 +1,298 @@
+@import "tailwindcss";
+
+/* Variante dark baseada em classe (.dark no <html>), não em prefers-color-scheme. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Cores semânticas: definidas como custom properties para permitir override em runtime. */
+:root {
+  --surface: #f6f7fb;
+  --card: #ffffff;
+  --border: #d0d4e4;
+
+  --ink: #323338;
+  --ink-soft: #676879;
+  --ink-muted: #9699a6;
+
+  --primary: #363b52;
+  --primary-hover: #363b52;
+  --primary-soft: #cce5ff;
+
+  --sidebar: #292f4d;
+  --sidebar-hover: #363b52;
+  --sidebar-active: #1e2138;
+  --sidebar-text: #c5c7d0;
+  --sidebar-text-active: #ffffff;
+
+  --scrollbar-thumb: #c5c7d0;
+}
+
+:root.dark {
+  --surface: #16182b;
+  --card: #20233c;
+  --border: #343856;
+
+  --ink: #e6e7ee;
+  --ink-soft: #b0b3c6;
+  --ink-muted: #8488a0;
+
+  --primary: #5b6cff;
+  --primary-hover: #6b7bff;
+  --primary-soft: #2a2f52;
+
+  --sidebar: #14162a;
+  --sidebar-hover: #20233c;
+  --sidebar-active: #0e0f1f;
+  --sidebar-text: #b0b3c6;
+  --sidebar-text-active: #ffffff;
+
+  --scrollbar-thumb: #3a3f5c;
+}
+
+/* `inline` faz o Tailwind inserir o var() na utility, então o override em .dark cascateia. */
+@theme inline {
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-soft: var(--primary-soft);
+
+  --color-accent: #ff642e;
+  --color-accent-hover: #e85a28;
+
+  --color-surface: var(--surface);
+  --color-card: var(--card);
+  --color-border: var(--border);
+
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-ink-muted: var(--ink-muted);
+
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-hover: var(--sidebar-hover);
+  --color-sidebar-active: var(--sidebar-active);
+  --color-sidebar-text: var(--sidebar-text);
+  --color-sidebar-text-active: var(--sidebar-text-active);
+
+  --color-success: #00c875;
+  --color-warning: #fdab3d;
+  --color-danger: #e2445c;
+  --color-info: #579bfc;
+
+  --font-sans: var(--font-inter);
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+*:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+button:not(:disabled),
+a,
+[role="button"],
+select,
+summary {
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
+}
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+*::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-radius: 3px;
+}
+
+/* ===== Conteúdo do editor de documentos (Tiptap) ===== */
+/* O preflight do Tailwind zera headings/listas; reaplicamos a tipografia aqui. */
+.doc-prose {
+  line-height: 1.7;
+  font-size: 16px;
+}
+/* Remove o outline de foco global no conteúdo editável (ProseMirror). */
+.doc-prose,
+.doc-prose:focus,
+.doc-prose:focus-visible,
+.doc-prose:focus-within,
+.doc-prose .ProseMirror,
+.doc-prose .ProseMirror:focus,
+.doc-prose .ProseMirror:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
+.doc-prose > * + * {
+  margin-top: 0.75em;
+}
+.doc-prose h1 {
+  font-size: 1.875em;
+  font-weight: 700;
+  line-height: 1.2;
+  margin-top: 1.2em;
+}
+.doc-prose h2 {
+  font-size: 1.5em;
+  font-weight: 700;
+  line-height: 1.25;
+  margin-top: 1em;
+}
+.doc-prose h3 {
+  font-size: 1.25em;
+  font-weight: 600;
+  line-height: 1.3;
+  margin-top: 1em;
+}
+.doc-prose ul {
+  list-style: disc;
+  padding-left: 1.5em;
+}
+.doc-prose ol {
+  list-style: decimal;
+  padding-left: 1.5em;
+}
+.doc-prose li > p {
+  margin: 0;
+}
+.doc-prose blockquote {
+  border-left: 3px solid var(--border);
+  padding-left: 1em;
+  color: var(--ink-soft);
+}
+.doc-prose code {
+  background: var(--surface);
+  border-radius: 4px;
+  padding: 0.1em 0.35em;
+  font-size: 0.9em;
+}
+.doc-prose pre {
+  background: var(--surface);
+  border-radius: 8px;
+  padding: 0.85em 1em;
+  overflow-x: auto;
+}
+.doc-prose pre code {
+  background: transparent;
+  padding: 0;
+}
+.doc-prose a {
+  color: var(--info);
+  text-decoration: underline;
+}
+/* Lista de tarefas (checklist) */
+.doc-prose ul[data-type="taskList"] {
+  list-style: none;
+  padding-left: 0.25em;
+}
+.doc-prose ul[data-type="taskList"] li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5em;
+}
+.doc-prose ul[data-type="taskList"] li > label {
+  margin-top: 0.3em;
+}
+.doc-prose ul[data-type="taskList"] li > div {
+  flex: 1;
+}
+/* Placeholder do primeiro parágrafo vazio */
+.doc-prose p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  pointer-events: none;
+  color: var(--ink-muted);
+}
+/* Tabelas (atualizações) */
+.doc-prose table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 0.5em 0;
+  table-layout: fixed;
+}
+.doc-prose th,
+.doc-prose td {
+  border: 1px solid var(--border);
+  padding: 0.35em 0.5em;
+  vertical-align: top;
+}
+.doc-prose th {
+  background: var(--surface);
+  font-weight: 600;
+}
+/* Imagens / GIFs */
+.doc-prose img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+
+/* Layout em colunas (Node Tiptap estrutural, não CSS multi-column) */
+.doc-prose .editor-columns {
+  display: flex;
+  gap: 1.5rem;
+  align-items: stretch;
+  margin: 0.5em 0;
+}
+.doc-prose .editor-column {
+  flex: 1 1 0;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.5em 0.75em;
+  background: var(--surface);
+}
+.doc-prose .editor-column > *:first-child {
+  margin-top: 0;
+}
+.doc-prose .editor-column > *:last-child {
+  margin-bottom: 0;
+}
+
+/* ===== Estilo padrão de <select> ===== */
+/* Sem afetar toolbars (Tiptap) nem selects com classe opt-raw (escape). */
+select:not(.opt-raw):not(.ProseMirror select) {
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='currentColor'><path d='M4.22 6.22a.75.75 0 0 1 1.06 0L8 8.94l2.72-2.72a.75.75 0 1 1 1.06 1.06l-3.25 3.25a.75.75 0 0 1-1.06 0L4.22 7.28a.75.75 0 0 1 0-1.06Z'/></svg>");
+  background-repeat: no-repeat;
+  background-position: right 0.5rem center;
+  background-size: 1rem;
+  padding-right: 2rem;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+select:not(.opt-raw):not(.ProseMirror select):hover:not(:disabled) {
+  border-color: var(--ink-muted);
+}
+select:not(.opt-raw):not(.ProseMirror select):focus-visible {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 20%, transparent);
+}
+select:not(.opt-raw):not(.ProseMirror select):disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

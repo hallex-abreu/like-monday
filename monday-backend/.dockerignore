@@ -1,0 +1,11 @@
+.git
+.gitignore
+.env
+.env.example
+/main
+api
+*.exe
+uploads/
+docs/docs.go.bak
+README.md
+docker-compose.yaml
