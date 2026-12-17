@@ -3,6 +3,12 @@
 Clone do monday.com. Veja [ANALISE-MONDAY.md](ANALISE-MONDAY.md) para o levantamento de
 funcionalidades e o plano de arquitetura.
 
+## Demonstração
+
+[![Demonstração do Friday: login, boards, automações, colunas e documentos](assets/demo.gif)](assets/demo.mp4)
+
+▶️ [Assistir ao vídeo completo](assets/demo.mp4) (1min52, sem som)
+
 ## Projetos
 
 | Pasta | Stack | Descrição |
